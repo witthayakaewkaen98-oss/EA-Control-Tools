@@ -6,51 +6,198 @@
 <style>
 :root{--bg:#090c11;--panel:#121821;--panel2:#171f2a;--line:#273241;--muted:#91a0b2;--text:#eef3f8;--red:#ef4444;--green:#22c55e;--blue:#60a5fa;--amber:#f59e0b}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#28151a 0,transparent 35%),var(--bg);color:var(--text);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{max-width:1200px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.brand{font-size:21px;font-weight:800;letter-spacing:.08em}.sub{color:var(--muted);font-size:12px}.status{border:1px solid #14532d;color:#86efac;background:#052e16;padding:7px 11px;border-radius:20px;font-size:12px}
+.wrap{max-width:1200px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.brand{font-size:21px;font-weight:800;letter-spacing:.08em}.sub{color:var(--muted);font-size:12px}.status{border:1px solid #14532d;color:#86efac;background:#052e16;padding:7px 11px;border-radius:20px;font-size:12px;white-space:nowrap}.status.demo{border-color:#854d0e;color:#fcd34d;background:#291b08}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}.metric{font-size:25px;font-weight:750;margin-top:8px;letter-spacing:-.03em}.muted{color:var(--muted)}.green{color:var(--green)}.red{color:#fb7185}.section{margin-top:22px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;gap:12px}h2{font-size:16px;margin:0}.btn{border:1px solid var(--line);background:#202a37;color:var(--text);padding:9px 12px;border-radius:9px;cursor:pointer;font-weight:650}.btn:hover{filter:brightness(1.18)}.btn.redbtn{background:#7f1d1d;border-color:#991b1b}.btn.greenbtn{background:#14532d;border-color:#166534}.btn:disabled{opacity:.45;cursor:not-allowed}
 .accounts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.account h3{margin:0 0 5px}.pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;background:#1e293b;color:#cbd5e1}.online{background:#052e16;color:#86efac}.offline{background:#3f1d20;color:#fda4af}
 .tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}th{font-size:11px;color:var(--muted);font-weight:650}td{font-size:13px}
 .actions{display:flex;gap:7px;flex-wrap:wrap}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.notice{border:1px solid #854d0e;background:#291b08;color:#fcd34d;padding:12px 14px;border-radius:12px;margin-top:18px;line-height:1.5}
-.modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.dialog{width:min(460px,100%);background:#121821;border:1px solid var(--line);border-radius:16px;padding:20px}.field{display:grid;gap:6px;margin:12px 0}.field input,.field select{background:#0b1119;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}.dialogfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.foot{color:var(--muted);font-size:11px;margin-top:20px}
+.notice.live{border-color:#14532d;background:#052e16;color:#86efac}
+.modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;padding:18px;z-index:10}.modal.open{display:flex}.dialog{width:min(460px,100%);background:#121821;border:1px solid var(--line);border-radius:16px;padding:20px}.field{display:grid;gap:6px;margin:12px 0}.field input,.field select{background:#0b1119;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}.dialogfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.foot{color:var(--muted);font-size:11px;margin-top:20px}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.accounts{grid-template-columns:1fr}.wrap{padding:14px}.metric{font-size:21px}.top{align-items:flex-start}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body><main class="wrap">
-<header class="top"><div><div class="brand">BLACK <span style="color:var(--red)">RED</span> PRO</div><div class="sub">EA CONTROL CENTER · MULTI-ACCOUNT COMMAND</div></div><div class="status">● DEMO MODE · LOCAL PREVIEW</div></header>
+<header class="top">
+  <div><div class="brand">BLACK <span style="color:var(--red)">RED</span> PRO</div><div class="sub">EA CONTROL CENTER · MULTI-ACCOUNT COMMAND</div></div>
+  <div class="status demo" id="connBadge">● CONNECTING SUPABASE...</div>
+</header>
+
 <section class="grid">
- <div class="card"><div class="muted">TOTAL BALANCE</div><div class="metric" id="balance">$25,000.00</div><div class="sub">Across 3 demo accounts</div></div>
- <div class="card"><div class="muted">TOTAL EQUITY</div><div class="metric" id="equity">$25,286.40</div><div class="sub green">+$286.40 floating</div></div>
- <div class="card"><div class="muted">TODAY CLOSED P/L</div><div class="metric green" id="today">+$412.60</div><div class="sub">Demo figures only</div></div>
+ <div class="card"><div class="muted">TOTAL BALANCE</div><div class="metric" id="balance">$25,000.00</div><div class="sub" id="balanceSub">Across 3 demo accounts</div></div>
+ <div class="card"><div class="muted">TOTAL EQUITY</div><div class="metric" id="equity">$25,286.40</div><div class="sub green" id="floatingSub">+$286.40 floating</div></div>
+ <div class="card"><div class="muted">TODAY CLOSED P/L</div><div class="metric green" id="today">+$412.60</div><div class="sub" id="todaySub">Demo figures only</div></div>
  <div class="card"><div class="muted">ACTIVE EAs</div><div class="metric" id="activeCount">3 / 4</div><div class="sub">Across connected terminals</div></div>
 </section>
-<section class="section"><div class="sectionhead"><h2>Trading Accounts</h2><button class="btn" onclick="toast('การเพิ่มบัญชีจริงจะเปิดใช้หลังเชื่อมต่อ Backend')">＋ Add account</button></div>
-<div class="accounts">
- <article class="card account"><div class="sectionhead"><h3>HFM · Live 19</h3><span class="pill online">ONLINE</span></div><div class="sub">Account label: HFM-01 · USD</div><div class="metric">$10,250.00</div><div class="sub">Equity $10,386.20</div></article>
- <article class="card account"><div class="sectionhead"><h3>XM · Standard</h3><span class="pill online">ONLINE</span></div><div class="sub">Account label: XM-02 · USD</div><div class="metric">$8,400.00</div><div class="sub">Equity $8,475.30</div></article>
- <article class="card account"><div class="sectionhead"><h3>Exness · Standard</h3><span class="pill offline">OFFLINE</span></div><div class="sub">Account label: EX-03 · USC</div><div class="metric">630,000 USC</div><div class="sub">Last heartbeat: demo</div></article>
-</div></section>
-<section class="section"><div class="sectionhead"><h2>EA Fleet</h2><div class="toolbar"><button class="btn" onclick="toast('Refresh จะทำงานเมื่อเชื่อมต่อ API จริง')">↻ Refresh</button><button class="btn redbtn" onclick="confirmAction('หยุดเปิดออเดอร์ใหม่ทุก EA?',()=>toast('DEMO: queued STOP_NEW_TRADES'))">STOP NEW TRADES ALL</button></div></div>
-<div class="card tablewrap"><table><thead><tr><th>EA / INSTANCE</th><th>ACCOUNT</th><th>STATUS</th><th>FLOATING P/L</th><th>ACTIONS</th></tr></thead><tbody id="eaRows"></tbody></table></div></section>
-<section class="section"><div class="sectionhead"><h2>Risk & Quick Actions</h2></div><div class="card"><div class="toolbar"><button class="btn" onclick="openSettings()">⚙ Edit EA Settings</button><button class="btn" onclick="confirmAction('ปิดเฉพาะ Buy positions ที่เลือก?',()=>toast('DEMO: CLOSE_BUY queued'))">Close Buy</button><button class="btn" onclick="confirmAction('ปิดเฉพาะ Sell positions ที่เลือก?',()=>toast('DEMO: CLOSE_SELL queued'))">Close Sell</button><button class="btn redbtn" onclick="confirmAction('ยืนยันปิดทุก position ในบัญชี/EA ที่เลือก? การปิดอาจเกิด slippage',()=>toast('DEMO: CLOSE_ALL queued'))">Emergency Close All</button></div><div class="sub" style="margin-top:12px">คำสั่งจริงต้องมีการยืนยันซ้ำ ตรวจสอบ account/EA scope และบันทึก audit log</div></div></section>
-<div class="notice"><b>ข้อจำกัดของต้นแบบ:</b> หน้านี้ใช้ข้อมูลจำลองและทำงานในเบราว์เซอร์เท่านั้น ยังไม่เชื่อมต่อบัญชี MT5, Cloud หรือส่งคำสั่งเทรดจริง ห้ามใช้ตัวเลขบนหน้าจอนี้ประกอบการตัดสินใจเทรด</div>
-<div class="foot">BLACK RED PRO · MVP UI PROTOTYPE · NEXT STEP: AUTH + API + SUPABASE + MQL5 CONNECTOR</div>
+
+<section class="section">
+  <div class="sectionhead"><h2>Trading Accounts</h2><button class="btn" onclick="toast('การเพิ่มบัญชีจริงจะเปิดใช้หลังเชื่อมต่อ Backend')">＋ Add account</button></div>
+  <div class="accounts" id="accountsGrid">
+    <article class="card account" data-acc="HFM-01"><div class="sectionhead"><h3>HFM · Live 19</h3><span class="pill online">ONLINE</span></div><div class="sub">Account label: HFM-01 · USD</div><div class="metric" data-bal>$10,250.00</div><div class="sub" data-eq>Equity $10,386.20</div></article>
+    <article class="card account" data-acc="XM-02"><div class="sectionhead"><h3>XM · Standard</h3><span class="pill online">ONLINE</span></div><div class="sub">Account label: XM-02 · USD</div><div class="metric" data-bal>$8,400.00</div><div class="sub" data-eq>Equity $8,475.30</div></article>
+    <article class="card account" data-acc="EX-03"><div class="sectionhead"><h3>Exness · Standard</h3><span class="pill offline">OFFLINE</span></div><div class="sub">Account label: EX-03 · USC</div><div class="metric" data-bal>630,000 USC</div><div class="sub" data-eq>Last heartbeat: demo</div></article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="sectionhead">
+    <h2>EA Fleet</h2>
+    <div class="toolbar">
+      <button class="btn" onclick="syncAll(true)">↻ Refresh</button>
+      <button class="btn redbtn" onclick="confirmAction('หยุดเปิดออเดอร์ใหม่ทุก EA?',()=>queueCommand('STOP_NEW_TRADES','ALL','ALL'))">STOP NEW TRADES ALL</button>
+    </div>
+  </div>
+  <div class="card tablewrap"><table><thead><tr><th>EA / INSTANCE</th><th>ACCOUNT</th><th>STATUS</th><th>FLOATING P/L</th><th>ACTIONS</th></tr></thead><tbody id="eaRows"></tbody></table></div>
+</section>
+
+<section class="section">
+  <div class="sectionhead"><h2>Risk & Quick Actions</h2></div>
+  <div class="card">
+    <div class="toolbar">
+      <button class="btn" onclick="openSettings()">⚙ Edit EA Settings</button>
+      <button class="btn" onclick="confirmAction('ปิดเฉพาะ Buy positions ของบัญชีที่เลือก?',()=>queueCommand('CLOSE_BUY',selected?.id||'ALL',selected?.account||'ALL'))">Close Buy</button>
+      <button class="btn" onclick="confirmAction('ปิดเฉพาะ Sell positions ของบัญชีที่เลือก?',()=>queueCommand('CLOSE_SELL',selected?.id||'ALL',selected?.account||'ALL'))">Close Sell</button>
+      <button class="btn redbtn" onclick="confirmAction('ยืนยันปิดทุก position ในบัญชี/EA ที่เลือก? การปิดอาจเกิด slippage',()=>queueCommand('CLOSE_ALL',selected?.id||'ALL',selected?.account||'ALL'))">Emergency Close All</button>
+    </div>
+    <div class="sub" style="margin-top:12px" id="scopeNote">Scope: ALL accounts (กด Settings ที่แถว EA เพื่อเลือกเป้าหมาย)</div>
+  </div>
+</section>
+
+<div class="notice" id="modeNotice"><b>สถานะการเชื่อมต่อ:</b> กำลังเชื่อมต่อไปยัง Supabase...</div>
+<div class="foot">BLACK RED PRO · SUPABASE CONNECTED · NEXT STEP: K-VPS CONNECTOR</div>
 </main>
+
 <div class="modal" id="modal"><div class="dialog"><h2 id="modalTitle">Confirm</h2><div id="modalBody" class="muted" style="margin-top:12px"></div><div class="dialogfoot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn redbtn" id="modalOk">Confirm</button></div></div></div>
-<div id="toast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#202a37;border:1px solid #475569;padding:11px 16px;border-radius:10px;display:none;max-width:90%;z-index:5"></div>
+<div id="toast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#202a37;border:1px solid #475569;padding:11px 16px;border-radius:10px;display:none;max-width:90%;z-index:20"></div>
+
 <script>
-const eas=[
- {id:'EA-001',name:'Pure Trend Grid',account:'HFM-01',status:'RUNNING',pl:'+126.40'},
- {id:'EA-002',name:'Hybrid Trend Grid',account:'HFM-01',status:'RUNNING',pl:'+84.20'},
- {id:'EA-003',name:'Sniper XAU',account:'XM-02',status:'RUNNING',pl:'+75.80'},
- {id:'EA-004',name:'Silver Lead Filter',account:'EX-03',status:'STOPPED',pl:'0.00'}
+const SUPABASE_URL = 'https://glnrlirfhgtavdgbwkeh.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdsbnJsaXJmaGd0YXZkZ2J3a2VoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjIzODAsImV4cCI6MjExMzMzODM4MH0.VMzQdmKEdQrocqvlZJv51_aZgFMOG0UjiafPDI6yBYs';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let eas = [
+  {id:'EA-001',name:'Pure Trend Grid',account:'HFM-01',status:'RUNNING',pl:'+126.40'},
+  {id:'EA-002',name:'Hybrid Trend Grid',account:'HFM-01',status:'RUNNING',pl:'+84.20'},
+  {id:'EA-003',name:'Sniper XAU',account:'XM-02',status:'RUNNING',pl:'+75.80'},
+  {id:'EA-004',name:'Silver Lead Filter',account:'EX-03',status:'STOPPED',pl:'0.00'}
 ];
-let selected=null;
-function render(){document.getElementById('eaRows').innerHTML=eas.map(e=>`<tr><td><b>${e.name}</b><div class="sub">${e.id}</div></td><td>${e.account}</td><td><span class="pill ${e.status==='RUNNING'?'online':'offline'}">${e.status}</span></td><td class="${e.pl.startsWith('+')?'green':''}">${e.pl}</td><td><div class="actions"><button class="btn" onclick="toggleEA('${e.id}')">${e.status==='RUNNING'?'Stop':'Start'}</button><button class="btn" onclick="editEA('${e.id}')">Settings</button></div></td></tr>`).join('');document.getElementById('activeCount').textContent=eas.filter(e=>e.status==='RUNNING').length+' / '+eas.length}
-function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
-function confirmAction(msg,fn){document.getElementById('modalTitle').textContent='Confirm action';document.getElementById('modalBody').textContent=msg+' (DEMO ONLY)';document.getElementById('modalOk').onclick=()=>{closeModal();fn()};document.getElementById('modal').classList.add('open')}
+let selected = null;
+
+const fmtMoney = n => (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtSigned = n => { const v = Number(n)||0; return (v>=0?'+':'-')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); };
+
+function render(){
+  document.getElementById('eaRows').innerHTML = eas.map(e=>{
+    const plNum = parseFloat(String(e.pl).replace(/[^-+0-9.]/g,''))||0;
+    const cls = plNum>0?'green':plNum<0?'red':'';
+    return `<tr>
+      <td><b>${e.name}</b><div class="sub">${e.id}</div></td>
+      <td>${e.account}</td>
+      <td><span class="pill ${e.status==='RUNNING'?'online':'offline'}">${e.status}</span></td>
+      <td class="${cls}">${e.pl}</td>
+      <td><div class="actions">
+        <button class="btn" onclick="toggleEA('${e.id}')">${e.status==='RUNNING'?'Stop':'Start'}</button>
+        <button class="btn" onclick="editEA('${e.id}')">Settings</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('activeCount').textContent = eas.filter(e=>e.status==='RUNNING').length+' / '+eas.length;
+  document.getElementById('scopeNote').textContent = selected ? `Scope: ${selected.account} · ${selected.id} (${selected.name})` : 'Scope: ALL accounts (กด Settings ที่แถว EA เพื่อเลือกเป้าหมาย)';
+}
+
+function setLiveBadge(isLive, text, detail){
+  const el = document.getElementById('connBadge');
+  const notice = document.getElementById('modeNotice');
+  el.textContent = text;
+  el.className = 'status' + (isLive?'':' demo');
+  notice.className = 'notice' + (isLive?' live':'');
+  notice.innerHTML = detail || (isLive
+    ? '<b>LIVE CONNECTED:</b> กำลังซิงก์ข้อมูลกับ Supabase และส่งคำสั่งเข้าคิว <code>ea_commands</code> สำหรับ Connector บน K-VPS'
+    : '<b>รอข้อมูลจาก K-VPS:</b> เชื่อมต่อ Supabase สำเร็จแล้ว แต่ยังไม่มีข้อมูลจริงในตาราง <code>ea_status</code>');
+}
+
+async function syncAll(showMsg=false){
+  try{
+    const [{data: statusRows, error: e1}, {data: fleetRows, error: e2}] = await Promise.all([
+      sb.from('ea_status').select('*'),
+      sb.from('ea_fleet').select('*')
+    ]);
+    if(e1) throw e1;
+    if(statusRows && statusRows.length){
+      let totalBal=0, totalEq=0, totalFloat=0, totalToday=0;
+      statusRows.forEach(r=>{
+        totalBal += Number(r.balance||0);
+        totalEq += Number(r.equity||0);
+        totalFloat += Number(r.floating_pl||0);
+        totalToday += Number(r.daily_pl||0);
+        const card = document.querySelector(`[data-acc="${r.id}"]`);
+        if(card){
+          const isOnline = r.updated_at && (Date.now() - new Date(r.updated_at).getTime() < 120000);
+          card.querySelector('.pill').className = 'pill '+(isOnline?'online':'offline');
+          card.querySelector('.pill').textContent = isOnline?'ONLINE':'OFFLINE';
+          const unit = r.unit || 'USD';
+          card.querySelector('[data-bal]').textContent = unit==='USC' ? `${Math.round(r.balance||0).toLocaleString()} USC` : `$${fmtMoney(r.balance)}`;
+          card.querySelector('[data-eq]').textContent = `Equity ${unit==='USC'?Math.round(r.equity||0).toLocaleString()+' USC':'$'+fmtMoney(r.equity)}`;
+        }
+      });
+      document.getElementById('balance').textContent = '$'+fmtMoney(totalBal);
+      document.getElementById('equity').textContent = '$'+fmtMoney(totalEq);
+      document.getElementById('floatingSub').textContent = `${fmtSigned(totalFloat)} floating`;
+      const todayEl = document.getElementById('today');
+      todayEl.textContent = fmtSigned(totalToday);
+      todayEl.className = 'metric '+(totalToday>=0?'green':'red');
+      document.getElementById('balanceSub').textContent = `Across ${statusRows.length} accounts`;
+      document.getElementById('todaySub').textContent = 'Synced from Supabase';
+      setLiveBadge(true,'● LIVE · SUPABASE SYNC');
+    } else {
+      setLiveBadge(false,'● WAITING FOR K-VPS DATA');
+    }
+    if(!e2 && fleetRows && fleetRows.length){
+      eas = fleetRows.map(x=>({
+        id:x.id, name:x.name||x.id, account:x.account_id||'HFM-01',
+        status:x.status||'STOPPED',
+        pl:(Number(x.floating_pl||0)>=0?'+':'')+Number(x.floating_pl||0).toFixed(2)
+      }));
+    }
+    render();
+    if(showMsg) toast('อัปเดตข้อมูลล่าสุดแล้ว');
+  }catch(err){
+    setLiveBadge(false,'● SUPABASE ERROR','<b>เชื่อมต่อตารางไม่สำเร็จ:</b> '+err.message+' (กรุณารัน <code>schema.sql</code> ใน SQL Editor ของ Supabase ก่อนครับ)');
+    render();
+    if(showMsg) toast('ซิงก์ไม่สำเร็จ: '+err.message);
+  }
+}
+
+async function queueCommand(command, eaId, accountId){
+  const {error} = await sb.from('ea_commands').insert([{
+    account_id: accountId,
+    ea_id: eaId,
+    command,
+    status: 'pending'
+  }]);
+  if(error) toast('ส่งคำสั่งไม่สำเร็จ: '+error.message);
+  else toast(`ส่งคำสั่ง ${command} (${accountId}) แล้ว`);
+}
+
+function toast(s){const t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display='none',2800)}
+function confirmAction(msg,fn){document.getElementById('modalTitle').textContent='Confirm action';document.getElementById('modalBody').textContent=msg;document.getElementById('modalOk').onclick=()=>{closeModal();fn()};document.getElementById('modal').classList.add('open')}
 function closeModal(){document.getElementById('modal').classList.remove('open')}
-function toggleEA(id){let e=eas.find(x=>x.id===id);confirmAction((e.status==='RUNNING'?'หยุด':'เริ่ม')+' '+e.name+'?',()=>{e.status=e.status==='RUNNING'?'STOPPED':'RUNNING';render();toast('DEMO: '+e.id+' '+e.status)})}
-function editEA(id){selected=eas.find(x=>x.id===id);openSettings()}
-function openSettings(){document.getElementById('modalTitle').textContent='EA Settings · Demo';document.getElementById('modalBody').innerHTML='<div class="field">Lot<input id="lot" type="number" min="0.01" step="0.01" value="0.10"></div><div class="field">Max Orders<input id="maxOrders" type="number" min="1" max="50" value="5"></div><div class="field">Daily Loss Limit (%)<input id="loss" type="number" min="0.1" max="20" step="0.1" value="3"></div><div class="sub">ตัวอย่างเท่านั้น · ค่าจริงต้องผ่าน validation ฝั่ง Server และ EA</div>';document.getElementById('modalOk').onclick=()=>{closeModal();toast('DEMO: settings saved locally (not sent to MT5)')};document.getElementById('modal').classList.add('open')}
+function toggleEA(id){const e=eas.find(x=>x.id===id);const next=e.status==='RUNNING'?'STOPPED':'RUNNING';confirmAction((e.status==='RUNNING'?'หยุด':'เริ่ม')+' '+e.name+'?',async()=>{e.status=next;render();await queueCommand(next==='RUNNING'?'START':'STOP',e.id,e.account)})}
+function editEA(id){selected=eas.find(x=>x.id===id)||null;openSettings()}
+function openSettings(){
+  const target = selected ? `${selected.account} · ${selected.id}` : 'ALL EAs';
+  document.getElementById('modalTitle').textContent=`EA Settings · ${target}`;
+  document.getElementById('modalBody').innerHTML='<div class="field">Lot<input id="lot" type="number" min="0.01" step="0.01" value="0.10"></div><div class="field">Max Orders<input id="maxOrders" type="number" min="1" max="50" value="5"></div><div class="field">Daily Loss Limit (%)<input id="loss" type="number" min="0.1" max="20" step="0.1" value="3"></div><div class="sub">ค่าจริงจะถูกส่งเข้าคิวให้ Connector บน K-VPS ตรวจสอบ</div>';
+  document.getElementById('modalOk').onclick=async()=>{
+    const payload={ea_id:selected?.id||'ALL',account_id:selected?.account||'ALL',lot:Number(document.getElementById('lot').value),max_orders:Number(document.getElementById('maxOrders').value),daily_loss_pct:Number(document.getElementById('loss').value)};
+    closeModal();
+    const {error}=await sb.from('ea_commands').insert([{account_id:payload.account_id,ea_id:payload.ea_id,command:'UPDATE_SETTINGS',payload,status:'pending'}]);
+    toast(error?'บันทึกไม่สำเร็จ: '+error.message:'ส่งคำสั่ง UPDATE_SETTINGS แล้ว');
+  };
+  document.getElementById('modal').classList.add('open');
+}
+
 render();
+syncAll(false);
+setInterval(()=>syncAll(false),5000);
 </script></body></html>
